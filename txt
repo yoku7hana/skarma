@@ -1,0 +1,5 @@
+cd C:\\skarma
+python eyes\view.py C:\All\SetDB_TK\fantasy-lexicon -o view.html
+
+cd C:\All\SetDB_TK\skarma
+python skarma.py view C:\All\SetDB_TK\fantasy-lexicon
