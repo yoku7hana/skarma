@@ -85,6 +85,27 @@ def _vols_in(d):
                 vols.append(v)
     return vols, True
 
+def scan_one(path):
+    d = Path(path)
+    if not d.is_dir():
+        return None
+    colls = []
+    for sub in sorted(d.iterdir()):
+        if not sub.is_dir() or sub.name.startswith("."):
+            continue
+        if sub.name in SKIP_COLL:
+            continue
+        vols, nested = _vols_in(sub)
+        if vols:
+            colls.append({"name": sub.name,
+                          "cn": CN_COLL.get(sub.name, sub.name),
+                          "volumes": vols,
+                          "nested": nested})
+    if not colls:
+        return None
+    return {"name": d.name, "cn": CN_REPO.get(d.name, d.name),
+            "collections": colls}
+
 def scan(root):
     repos, root = [], Path(root)
     if not root.is_dir():
@@ -92,21 +113,9 @@ def scan(root):
     for d in sorted(root.iterdir()):
         if d.name == "skarma" or not (d / ".git").exists():
             continue
-        colls = []
-        for sub in sorted(d.iterdir()):
-            if not sub.is_dir() or sub.name.startswith("."):
-                continue
-            if sub.name in SKIP_COLL:
-                continue
-            vols, nested = _vols_in(sub)
-            if vols:
-                colls.append({"name": sub.name,
-                              "cn": CN_COLL.get(sub.name, sub.name),
-                              "volumes": vols,
-                              "nested": nested})
-        if colls:
-            repos.append({"name": d.name, "cn": CN_REPO.get(d.name, d.name),
-                          "collections": colls})
+        r = scan_one(d)
+        if r:
+            repos.append(r)
     return repos
 
 def check(vols):

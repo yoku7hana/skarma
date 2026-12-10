@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """skarma 星魔兽 —— 星台（交互）。"""
-import importlib.util, json, os, unicodedata
+import importlib.util, json, os, sys, unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -306,7 +306,25 @@ def expand(group):
             return
         nothing()
 
+def cli():
+    if len(sys.argv) < 2 or sys.argv[1] != "sync":
+        return False
+    target = Path(sys.argv[2] if len(sys.argv) > 2 else ".").resolve()
+    repo = ch.scan_one(target)
+    if not repo:
+        print("没有找到可同步的内容。")
+        return True
+    vols = [v for c in repo["collections"] for v in c["volumes"]]
+    paths = sy.write(vols, target / "docs")
+    for p in paths:
+        print(str(p))
+    print()
+    print("同步完成。")
+    return True
+
 def main():
+    if cli():
+        return
     st = load()
     if not st.get("root") or not Path(st["root"]).is_dir():
         if not coord(st):
