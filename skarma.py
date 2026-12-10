@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 STATE = Path.home() / ".skarma.json"
+OUT = "hon"
 
 def cap(rel, name):
     spec = importlib.util.spec_from_file_location(name, ROOT / rel)
@@ -90,7 +91,7 @@ def do_sync(st, vols):
     paths = []
     for v in vols:
         repo = v["path"].relative_to(root).parts[0]
-        paths += sy.write([v], root / "docs" / repo)
+        paths += sy.write([v], root / OUT / repo)
     for p in paths:
         print(str(p))
     print()
@@ -245,7 +246,7 @@ def rows_view(st, vols):
                 clear()
                 root = Path(st["root"])
                 repo = es[0][0]["path"].relative_to(root).parts[0]
-                p = sy.write_entries(pref, es, root / "docs" / repo,
+                p = sy.write_entries(pref, es, root / OUT / repo,
                                      pref.rstrip("_") + ".md")
                 print(str(p))
                 print()
@@ -315,7 +316,7 @@ def cli():
         print("没有找到可同步的内容。")
         return True
     vols = [v for c in repo["collections"] for v in c["volumes"]]
-    paths = sy.write(vols, target / "docs")
+    paths = sy.write(vols, target / OUT)
     for p in paths:
         print(str(p))
     print()
