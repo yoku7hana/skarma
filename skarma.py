@@ -35,6 +35,13 @@ def load():
             pass
     return {}
 
+def nothing():
+    clear()
+    print("Nothing happened.")
+    print("什么都没有发生。")
+    print()
+    ask()
+
 def coord(st):
     clear()
     print("Initialize coordinates.")
@@ -79,10 +86,11 @@ def vols_of(it):
 
 def do_sync(st, vols):
     clear()
-    print("Syncing...")
-    print("正在同步...")
-    print()
-    paths = sy.write(vols, Path(st["root"]) / "docs")
+    root = Path(st["root"])
+    paths = []
+    for v in vols:
+        repo = v["path"].relative_to(root).parts[0]
+        paths += sy.write([v], root / "docs" / repo)
     for p in paths:
         print(str(p))
     print()
@@ -114,7 +122,7 @@ def overview(st, repos):
             else:
                 c = it["c"]
                 vr = sum(len(v["rows"]) for v in c["volumes"])
-                if len(c["volumes"]) > 1:
+                if c.get("nested"):
                     print(f'{it["n"]})  {c["name"]} {c["cn"]}: volumes 册 ({len(c["volumes"])}) rows 行 ({vr})')
                 else:
                     print(f'{it["n"]})  {c["name"]} {c["cn"]}: rows 行 ({vr})')
@@ -142,17 +150,57 @@ def overview(st, repos):
             continue
 
         if cmd.isdigit():
-            clear()
-            print("Nothing happened.")
-            print("什么都没有发生。")
-            print()
-            ask()
+            nothing()
             continue
 
 def channel(st, it):
     vols = vols_of(it)
+
+    if len(vols) > 1:
+        while True:
+            clear()
+            print("Channeling...")
+            print("引导中...")
+            print()
+            print(f'{it["r"]["name"]}/{it["c"]["name"]} {it["c"]["cn"]}')
+            print(f'volumes 册 ({len(vols)})')
+            print(f'total rows 总行数 ({sum(len(v["rows"]) for v in vols)})')
+            print(f'bad rows 坏度 ({len(ch.check(vols))})')
+            print()
+            for i, v in enumerate(vols, 1):
+                print(f'{i}) {ch.vol_title(v)} ({len(v["rows"])})')
+            print()
+            print("S + n) Sync 同步")
+            print("C + n) Channel 引导")
+            print()
+
+            cmd = ask()
+            if not cmd:
+                return
+
+            if cmd[0] in "Ss" and cmd[1:].isdigit():
+                i = int(cmd[1:])
+                if 1 <= i <= len(vols):
+                    do_sync(st, [vols[i - 1]])
+                continue
+
+            if cmd[0] in "Cc" and cmd[1:].isdigit():
+                i = int(cmd[1:])
+                if 1 <= i <= len(vols):
+                    rows_view(st, [vols[i - 1]])
+                continue
+
+            if cmd.isdigit():
+                nothing()
+                continue
+        return
+
+    rows_view(st, vols)
+
+def rows_view(st, vols):
     ents = ch.entries_of(vols)
     bad = ch.check(vols)
+    title = ch.vol_title(vols[0])
     kws, first = [], True
 
     while True:
@@ -164,9 +212,9 @@ def channel(st, it):
             first = False
 
         shown = ch.narrow(ents, kws)
-        print("all 全部")
-        print(f"total rows 总行数 ({len(shown)})")
-        print(f"bad rows 坏度 ({len(bad)})")
+        print(title)
+        print(f'rows 行 ({len(shown)})')
+        print(f'bad rows 坏度 ({len(bad)})')
         print()
         if bad:
             for rid, t in bad[:20]:
@@ -195,10 +243,9 @@ def channel(st, it):
             if 1 <= i <= len(gs):
                 pref, es = gs[i - 1]
                 clear()
-                print("Syncing...")
-                print("正在同步...")
-                print()
-                p = sy.write_entries(pref, es, Path(st["root"]) / "docs",
+                root = Path(st["root"])
+                repo = es[0][0]["path"].relative_to(root).parts[0]
+                p = sy.write_entries(pref, es, root / "docs" / repo,
                                      pref.rstrip("_") + ".md")
                 print(str(p))
                 print()
@@ -215,11 +262,7 @@ def channel(st, it):
             continue
 
         if cmd.isdigit():
-            clear()
-            print("Nothing happened.")
-            print("什么都没有发生。")
-            print()
-            ask()
+            nothing()
             continue
 
         kws.append(cmd)
@@ -261,11 +304,7 @@ def expand(group):
         cmd = ask()
         if not cmd:
             return
-        clear()
-        print("Nothing happened.")
-        print("什么都没有发生。")
-        print()
-        ask()
+        nothing()
 
 def main():
     st = load()

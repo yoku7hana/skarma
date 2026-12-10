@@ -7,6 +7,8 @@ CN_COLL = {"info": "信息", "stat": "数值",
            "basho": "场所", "face": "人", "trace": "物",
            "characters": "角色", "locales": "地理", "items": "道具",
            "timeline": "时间线", "story": "故事", "memories": "回忆"}
+CN_VOL = {"species": "物种", "illume": "颜色", "knowledge": "知识",
+          "world": "世界", "culture": "建成", "landscape": "地形"}
 SKIP_COLL = {"vocab"}
 
 def load_csv(p):
@@ -40,7 +42,7 @@ def gname(v, val):
 def gok(v, val):
     return val in v["by_id"] or val in v["by_en"]
 
-def _volume(p):
+def _volume(p, coll):
     try:
         rows = load_csv(p)
     except Exception:
@@ -56,30 +58,32 @@ def _volume(p):
             gcol = c
             break
     return {"path": p, "rows": rows, "cols": cols, "id_col": cols[0],
+            "coll": coll,
             "zh": next((c for c in ("zh_name", "name_cn", "zh") if c in cols), None),
             "en": "en_name" if "en_name" in cols else None,
             "by_id": by_id, "by_en": by_en, "gcol": gcol}
 
 def _vols_in(d):
+    """返回 (vols, nested)。nested 表示 CSV 在子目录里（即存在册层）。"""
     vols = []
     for p in sorted(d.glob("*.csv")):
         if p.stem.endswith("_group"):
             continue
-        v = _volume(p)
+        v = _volume(p, d.name)
         if v:
             vols.append(v)
     if vols:
-        return vols
+        return vols, False
     for sub in sorted(d.iterdir()):
         if not sub.is_dir() or sub.name.startswith("."):
             continue
         for p in sorted(sub.glob("*.csv")):
             if p.stem.endswith("_group"):
                 continue
-            v = _volume(p)
+            v = _volume(p, sub.name)
             if v:
                 vols.append(v)
-    return vols
+    return vols, True
 
 def scan(root):
     repos, root = [], Path(root)
@@ -94,11 +98,12 @@ def scan(root):
                 continue
             if sub.name in SKIP_COLL:
                 continue
-            vols = _vols_in(sub)
+            vols, nested = _vols_in(sub)
             if vols:
                 colls.append({"name": sub.name,
                               "cn": CN_COLL.get(sub.name, sub.name),
-                              "volumes": vols})
+                              "volumes": vols,
+                              "nested": nested})
         if colls:
             repos.append({"name": d.name, "cn": CN_REPO.get(d.name, d.name),
                           "collections": colls})
@@ -141,3 +146,7 @@ def cells(v, r):
     for c in v["cols"]:
         out.append(gname(v, r[c]) if c == v["gcol"] else (r[c] or ""))
     return out
+
+def vol_title(v):
+    cn = CN_VOL.get(v.get("coll"), "")
+    return v["path"].stem + (" " + cn if cn else "")
