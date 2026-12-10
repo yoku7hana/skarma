@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 STATE = Path.home() / ".skarma.json"
-OUT = "hon"
+OUT = "_hon"
 
 def cap(rel, name):
     spec = importlib.util.spec_from_file_location(name, ROOT / rel)
