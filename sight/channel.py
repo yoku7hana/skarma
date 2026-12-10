@@ -31,9 +31,11 @@ def _group(p):
     glabel = next((c for c in ("zh_name", "name_cn", "zh") if c in gc), gid)
     gen = "en_name" if "en_name" in gc else None
     for r in g:
-        by_id[r[gid]] = r[glabel]
+        zh = r[glabel]
+        lab = f"{r[gen]} {zh}" if gen and r[gen] else zh
+        by_id[r[gid]] = lab
         if gen and r[gen]:
-            by_en[r[gen]] = r[glabel]
+            by_en[r[gen]] = lab
     return by_id, by_en
 
 def gname(v, val):
