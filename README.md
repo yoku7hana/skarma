@@ -21,4 +21,4 @@ A
 Free to use, modify, and distribute. Please keep the copyright notice.<br>
 自由使用、修改、分发。请保留版权声明。
 
-License — [MIT](LICENSE)
+](LICENSE)
