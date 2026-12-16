@@ -15,10 +15,13 @@ A
 
 ## 🌱 Open Source 开源共享
 
-© 2026 yoku7hana. Licensed under MIT.<br>
-以 MIT 开源。
+Code is released under the MIT license.<br>
+代码以 MIT 许可发布。
 
-Free to use, modify, and distribute. Please keep the copyright notice.<br>
-自由使用、修改、分发。请保留版权声明。
+Free to use, share, adapt, and use commercially. <br>
+自由使用、传播、修改，以及商业使用。
 
-](LICENSE)
+**⚠️ Disclaimer 免责声明**<br>
+
+The creator (yoku7hana) accepts no liability for any third-party use, adaptation, or derivative works of this content.<br>
+创作者（yoku7hana）不对本内容的任何第三方使用、改编或衍生作品承担责任。
