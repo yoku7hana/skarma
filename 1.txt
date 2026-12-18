@@ -1,0 +1,37 @@
+repo
+
+power(力量) 各种能力，脚本
+    sight(全视) 可视化渲染
+        yosuga(亲缘) 读取 face 的信息，face face 的相互关系
+
+
+    fate(命运) 追加和编辑预示
+        harp(琴声)
+
+
+trail(轨迹) 每次sight的产物，快照之类的
+    omnibus(万有) sight的全量快照
+    anthology(集萃) sight过程中同步下来的快照
+
+contract(契约)
+    shipio(两头船)
+
+
+
+
+
+
+
+    inputoutput词条对照
+    输出格式（按这些格式生成trail）
+    检查规则（id是否唯一之类的）
+    生成路径之类的配置（默认是其他仓库和trail）
+
+设想
+假设我要查询时冢文，于是我选到yosuga，然后搜索时冢文，
+显示出时冢文的信息，然后渲染所有以时冢文在前的f，f关系
+
+
+
+
+
