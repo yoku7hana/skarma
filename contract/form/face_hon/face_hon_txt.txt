@@ -1,0 +1,33 @@
+Shizhong Wen 时冢文
+====================
+id 序号 : F_00003
+en name 英语名字 : Shizhong Wen
+zh name 中文名字 : 时冢文
+description 描述 : -
+______________________________
+face info 人 信息
+______________________________
+gender 性别 : female 雌性
+species 物种 : Werewolf 人狼
+en 中文 :
+______________________________
+face stat 人 数值
+______________________________
+en 中文 :
+en 中文 :
+______________________________
+face face 人 人
+______________________________
+~ (daughter 女儿) Male Werewolf 1 雄性人狼一
+~ (daughter 女儿) Female Werewolf 1 雌性人狼一
+~ (mother 母亲) San Qianyuan 三千愿
+~ (mother 母亲) San Qianfeng 三千风
+~ (sexual intercourse 性关系) Man 1 男人一
+---- (生育) San Qianyuan 三千愿
+~ (sexual intercourse 性关系) Male Yanmo 1 雄性炎魔一
+---- (生育) 三千风
+______________________________
+chrono face 年代记 人
+______________________________
+Birthday 生日
+
